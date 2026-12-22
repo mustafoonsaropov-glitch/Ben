@@ -1,0 +1,27 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Build
+        run: |
+          mkdir mdk mod
+          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.34/forge-1.16.5-36.2.34-mdk.zip
+          unzip -q mdk.zip -d mdk
+          unzip -q omnitrix-1.16.5.zip -d mod
+          rm -rf mdk/src
+          cp -r mod/src mdk/src
+          cd mdk
+          sed -i "s/^group = .*/group = 'com.example.omnitrix'/; s/^archivesBaseName = .*/archivesBaseName = 'omnitrix'/; s/examplemod/omnitrix/g" build.gradle
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omnitrix-jar
+          path: mdk/build/libs/*.jar
