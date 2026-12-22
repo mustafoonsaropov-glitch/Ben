@@ -14,7 +14,10 @@ jobs:
           mkdir mdk mod
           curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.34/forge-1.16.5-36.2.34-mdk.zip
           unzip -q mdk.zip -d mdk
-          unzip -q omnitrix-1.16.5.zip -d mod
+          ls -R . -I mdk
+          ZIP=$(find . -iname '*mnitrix*.zip' | head -n 1)
+          if [ -z "$ZIP" ]; then echo "Архив omnitrix не загружен в репозиторий"; exit 1; fi
+          unzip -q "$ZIP" -d mod
           rm -rf mdk/src
           cp -r mod/src mdk/src
           cd mdk
